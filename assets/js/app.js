@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KanxeY Lipi + Voice Studio v2.0.0 — Main Workspace Controller
+   KanxeY Lipi + Voice Studio v2.0.1 — Main Workspace Controller
    - Offline Print OCR (Lazy Tesseract.js v5 WASM)
    - Handwritten Nepali Smart Vision AI (Gemini + Auto Model Discovery + Proxy support)
    - Canvas Rotate / Crop / B&W Sharpen + Sample Nepali Letter
@@ -33,7 +33,8 @@
       statusProxyActive: "⚡ Direct Studio Proxy सक्रिय छ (API Key चाहिँदैन)।",
       voiceReading: "पढिँदैछ: वाक्य ",
       voiceFinished: "पूरा चिठी सुनेर सकियो ✓",
-      voiceUnsupported: "यो ब्राउजरमा सिधा वाचन समर्थित छैन — 'कान्छे न्युरल भ्वाइसमा सुन्नुहोस्' प्रयोग गर्नुहोस्।"
+      voiceUnsupported: "यो ब्राउजरमा सिधा वाचन समर्थित छैन — 'कान्छे न्युरल भ्वाइसमा सुन्नुहोस्' प्रयोग गर्नुहोस्।",
+      voiceFallbackNeural: "ब्राउजरमा नेपाली सिस्टम आवाज नभेटिएकाले कान्छे न्युरल भ्वाइस खोलिँदैछ..."
     },
     en: {
       placeholderOut: "Extracted Nepali Unicode text will appear here... Edit, copy, download, or listen with KanxeY Voice.",
@@ -54,7 +55,8 @@
       statusProxyActive: "⚡ Studio Proxy active (no personal API key required).",
       voiceReading: "Reading sentence ",
       voiceFinished: "Finished reading the letter ✓",
-      voiceUnsupported: "Browser speech not available — click 'Listen in KanxeY Neural Voice'."
+      voiceUnsupported: "Browser speech not available — click 'Listen in KanxeY Neural Voice'.",
+      voiceFallbackNeural: "No Nepali system voice found in browser — opening KanxeY Neural Voice..."
     }
   };
 
@@ -565,8 +567,54 @@
   }
 
   // =========================================================================
-  // INTEGRATED KANXEY VOICE AUDIO DECK (SENTENCE PLAYER + NEURAL STUDIO BRIDGE)
+  // INTEGRATED KANXEY VOICE AUDIO DECK (SMART VOICE CHECK + NEURAL BRIDGE)
   // =========================================================================
+  var cachedVoices = [];
+
+  function refreshSystemVoices() {
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    return cachedVoices;
+  }
+
+  if ("speechSynthesis" in window) {
+    refreshSystemVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = refreshSystemVoices;
+    }
+  }
+
+  /**
+   * Pick a genuine Devanagari voice (ne-NP first, then hi-IN fallback) so macOS/Windows
+   * NEVER falls back to an English voice that skips Nepali and only reads "comma, comma"!
+   */
+  function pickBestVoice(isNepali) {
+    var voices = refreshSystemVoices();
+    if (!voices || !voices.length) return null;
+
+    if (isNepali) {
+      var neVoice = voices.find(function (v) { return /^ne\b/i.test(v.lang || "") || /nepali/i.test(v.name || ""); });
+      if (neVoice) return neVoice;
+
+      // Hindi voices accurately read Devanagari script instead of skipping it
+      var hiVoice = voices.find(function (v) { return /^hi\b/i.test(v.lang || "") || /hindi|lekha|kalpana|hemant/i.test(v.name || ""); });
+      if (hiVoice) return hiVoice;
+
+      return null; // Never fall back to an English voice for Devanagari text!
+    }
+
+    return voices.find(function (v) { return /^en\b/i.test(v.lang || ""); }) || voices[0] || null;
+  }
+
+  function cleanChunkForSpeech(chunk) {
+    return chunk
+      .replace(/[()\[\]{}"'«»*#_~`]/g, " ")
+      .replace(/\s*,\s*/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function splitNepaliSentences(text) {
     return text
       .replace(/\r/g, "")
@@ -580,6 +628,7 @@
     state.speaking = false;
     state.speechQueue = [];
     state.speechIdx = 0;
+    state.activeVoice = null;
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -596,19 +645,31 @@
       return;
     }
 
-    var chunk = state.speechQueue[state.speechIdx];
+    var rawChunk = state.speechQueue[state.speechIdx];
+    var chunk = cleanChunkForSpeech(rawChunk);
+    if (!chunk) {
+      state.speechIdx++;
+      playNextSentence();
+      return;
+    }
+
     var cur = state.speechIdx + 1;
     var total = state.speechQueue.length;
     el.voiceStatusText.textContent = msg("voiceReading") + digits(cur) + " / " + digits(total);
 
     var utter = new SpeechSynthesisUtterance(chunk);
-    utter.lang = /[\u0900-\u097F]/.test(chunk) ? "ne-NP" : "en-US";
+    if (state.activeVoice) {
+      utter.voice = state.activeVoice;
+      utter.lang = state.activeVoice.lang;
+    } else {
+      utter.lang = /[\u0900-\u097F]/.test(chunk) ? "ne-NP" : "en-US";
+    }
     utter.rate = parseFloat(el.voiceRateSelect.value || "0.95") || 0.95;
 
     utter.onend = function () {
       if (!state.speaking) return;
       state.speechIdx++;
-      state.speechTimer = setTimeout(playNextSentence, 320); // Natural Nepali sentence pause
+      state.speechTimer = setTimeout(playNextSentence, 320);
     };
     utter.onerror = function () {
       stopVoicePlayback();
@@ -625,11 +686,24 @@
       return;
     }
     if (!("speechSynthesis" in window)) {
-      toast(msg("voiceUnsupported"));
+      el.voiceStatusText.textContent = msg("voiceFallbackNeural");
       openKanxeyVoiceStudio();
       return;
     }
+
+    var hasDevanagari = /[\u0900-\u097F]/.test(txt);
+    var bestVoice = pickBestVoice(hasDevanagari);
+
+    // If text is Nepali (Devanagari) and the browser/OS has NO Nepali/Devanagari voice,
+    // immediately open the real KanxeY Neural Voice popup instead of reading "comma, comma"!
+    if (hasDevanagari && !bestVoice) {
+      el.voiceStatusText.textContent = msg("voiceFallbackNeural");
+      openKanxeyVoiceStudio();
+      return;
+    }
+
     stopVoicePlayback();
+    state.activeVoice = bestVoice;
     state.speechQueue = splitNepaliSentences(txt);
     state.speechIdx = 0;
     state.speaking = true;
