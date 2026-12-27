@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>कसरी चलाउने — KanxeY Lipi Studio</title>
+  <meta name="description" content="छापिएका कागजात, पुराना हस्तलिखित नेपाली चिठी स्क्यान गर्ने र KanxeY Voice मा सुन्ने पूर्ण गाइड।" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="lang-ne page-sub">
+  <!-- TOP NEO-BRUTALISM STUDIO NAVBAR -->
+  <header class="kl-header">
+    <div class="kl-topbar">
+      <div class="kl-container kl-topbar-inner">
+        <span class="kl-topbar-badge" data-i18n="topBadge">✨ निःशुल्क नेपाली खुला उपकरण • KanxeY Lipi × KanxeY Voice</span>
+        <div class="kl-topbar-right">
+          <a class="kl-top-pill" data-cfg-href="kanxeyVoice.studioUrl" href="https://kanxey.com/kanxey-voice-tts/" target="_blank" rel="noopener" data-i18n="topVoiceLink">🎙️ KanxeY Voice</a>
+          <a class="kl-top-pill kl-top-pill-coral" data-cfg-href="portfolioUrl" href="https://kanxey.com" target="_blank" rel="noopener">kanxey.com ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="kl-navbar">
+      <div class="kl-container kl-navbar-inner">
+        <a class="kl-brand" href="index.html">
+          <span class="kl-logo-badge" aria-hidden="true">लिपि</span>
+          <span class="kl-brand-text">
+            <strong class="kl-brand-title"><span data-cfg-text="brandName">KanxeY Lipi</span> <em class="kl-ver-tag" data-cfg-text="version">v2.0</em></strong>
+            <span class="kl-brand-sub" data-i18n="tagline">नेपाली चिठी स्क्यानर तथा कान्छे भ्वाइस स्टुडियो</span>
+          </span>
+        </a>
+
+        <nav class="kl-nav" id="klMainNav" aria-label="Main navigation">
+          <a class="kl-nav-link" href="index.html" data-i18n="navStudio">स्टुडियो</a>
+          <a class="kl-nav-link is-active" href="how-it-works.html" data-i18n="navGuide" aria-current="page">कसरी चलाउने</a>
+          <a class="kl-nav-link" href="about.html" data-i18n="navAbout">परिचय</a>
+          <a class="kl-nav-link" href="privacy.html" data-i18n="navPrivacy">गोपनीयता</a>
+          <a class="kl-nav-link" href="license.html" data-i18n="navLicense">इजाजतपत्र</a>
+          <a class="kl-nav-link" href="contact.html" data-i18n="navContact">सम्पर्क</a>
+        </nav>
+
+        <div class="kl-nav-controls">
+          <div class="kl-lang-toggle" role="group" aria-label="Language switch">
+            <button type="button" class="kl-lang-btn is-active" data-set-lang="ne">नेपाली</button>
+            <button type="button" class="kl-lang-btn" data-set-lang="en">EN</button>
+          </div>
+          <button type="button" class="kl-burger-btn" id="klBurgerBtn" aria-expanded="false" aria-controls="klMainNav" aria-label="Toggle Menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="kl-main">
+    <div class="kl-container kl-page-wrap">
+
+      <section class="kl-page-hero kl-hero-gold">
+        <span class="kl-chip kl-chip-white" data-i18n="guideBadge">📖 प्रयोगकर्ता गाइड</span>
+        <h1 class="kl-page-title" data-i18n="guideTitle">KanxeY Lipi कसरी चलाउने?</h1>
+        <p class="kl-page-lead" data-i18n="guideLead">छापिएका कागजात र हातले लेखेका पुराना नेपाली चिठीबाट उच्च शुद्धतासहित नेपाली युनिकोड निकाल्ने ४ सरल चरण र उत्कृष्ट टिप्स।</p>
+      </section>
+
+      <!-- 4 STEP NEO-BRUTALISM CARDS -->
+      <section class="kl-steps-grid">
+        <article class="kl-card kl-step-card">
+          <div class="kl-big-num">०१</div>
+          <h2 data-i18n="gStep1Title">सही मोड छान्नुहोस्</h2>
+          <p data-i18n="gStep1Desc">किताब, पत्रिका वा टाइप गरिएका कागजातका लागि <strong>छापिएको कागजात (अफलाइन WASM)</strong> छान्नुहोस्। हातले लेखेको चिठी, डायरी वा नोट्सका लागि <strong>हातले लेखेको चिठी (Smart AI)</strong> मोड छान्नुहोस्।</p>
+        </article>
+
+        <article class="kl-card kl-step-card">
+          <div class="kl-big-num kl-num-coral">०२</div>
+          <h2 data-i18n="gStep2Title">फोटो अपलोड, क्रप र सफा पार्नुहोस्</h2>
+          <p data-i18n="gStep2Desc">मोबाइल क्यामेरा, फाइल वा Ctrl+V बाट फोटो राख्नुहोस्। बाङ्गो भए <strong>Rotate</strong> गर्नुहोस्, अनावश्यक छेउ <strong>Crop</strong> गरी काट्नुहोस्, र पहेँलो/पुरानो कागज भए <strong>B&amp;W फिल्टर</strong> अन गर्नुहोस्।</p>
+        </article>
+
+        <article class="kl-card kl-step-card">
+          <div class="kl-big-num kl-num-aqua">०३</div>
+          <h2 data-i18n="gStep3Title">स्क्यान गरी टेक्स्ट सच्याउनुहोस्</h2>
+          <p data-i18n="gStep3Desc"><strong>नेपाली टेक्स्ट स्क्यान गर्नुहोस्</strong> थिच्नुहोस्। केही सेकेन्डमै दायाँ बक्समा नेपाली युनिकोड तयार हुन्छ। कुनै अक्षर मसीले धमिलो भएको भए त्यही बक्समै सिधै सच्याउन सक्नुहुन्छ।</p>
+        </article>
+
+        <article class="kl-card kl-step-card">
+          <div class="kl-big-num kl-num-mint">०४</div>
+          <h2 data-i18n="gStep4Title">डाउनलोड वा KanxeY Voice मा सुन्नुहोस्</h2>
+          <p data-i18n="gStep4Desc">तयार चिठीलाई १ क्लिकमा <strong>Copy</strong>, <strong>.TXT</strong> वा <strong>Word (.DOC)</strong> मा सुरक्षित गर्नुहोस्—अथवा तलको <strong>KanxeY Voice</strong> प्लेयरबाट सिधै नेपाली आवाजमा सुन्नुहोस्।</p>
+        </article>
+      </section>
+
+      <!-- PHOTOGRAPHY BEST PRACTICES -->
+      <section class="kl-card kl-prose-card">
+        <h2 class="kl-section-h2" data-i18n="photoTipsTitle">📸 उच्च शुद्धताका लागि फोटो खिच्ने ४ नियम</h2>
+        <div class="kl-two-col">
+          <div class="kl-do-box">
+            <h3 data-i18n="doTitle">✅ यसो गर्नुहोस्</h3>
+            <ul>
+              <li data-i18n="do1">चिठीलाई समथर टेबलमा राखेर ठीक माथिबाट (९० डिग्रीमा) फोटो खिच्नुहोस्।</li>
+              <li data-i18n="do2">झ्यालको उज्यालो वा समान प्रकाशमा खिच्नुहोस् ताकि फोनको छाया अक्षरमा नपरोस्।</li>
+              <li data-i18n="do3">एउटै पानामा धेरै कोलम भए एक–एक प्याराग्राफ क्रप गरेर स्क्यान गर्नुहोस्।</li>
+              <li data-i18n="do4">अफलाइन मोडमा पहेँलो कागजका लागि "अक्षर गाढा पार्नुहोस् (B&amp;W)" प्रयोग गर्नुहोस्।</li>
+            </ul>
+          </div>
+          <div class="kl-dont-box">
+            <h3 data-i18n="dontTitle">❌ यसो नगर्नुहोस्</h3>
+            <ul>
+              <li data-i18n="dont1">छड्के कोण वा टाढाबाट धमिलो (blurry) फोटो नखिच्नुहोस्।</li>
+              <li data-i18n="dont2">चिठीमाथि सिधै फ्ल्यास लाइटको सेतो चम्काइ (glare) नपार्नुहोस्।</li>
+              <li data-i18n="dont3">हातले लेखेको घुमाउरो अक्षरलाई अफलाइन प्रिन्ट मोडमा नराख्नुहोस्—Smart AI मोड चलाउनुहोस्।</li>
+              <li data-i18n="dont4">अत्यन्त कम रिजोल्युसनको स्क्रिनसटभन्दा मूल क्यामेरा फोटो प्रयोग गर्नुहोस्।</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- API KEY GUIDE -->
+      <section class="kl-card kl-prose-card">
+        <h2 class="kl-section-h2" data-i18n="apiGuideTitle">🔑 निःशुल्क Gemini API Key कसरी लिने? (हस्तलिखित मोडका लागि)</h2>
+        <ol class="kl-num-list">
+          <li data-i18n="apiS1"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com/apikey)</a> खोली आफ्नो Google खाताबाट साइन इन गर्नुहोस्।</li>
+          <li data-i18n="apiS2"><strong>Create API key</strong> बटनमा क्लिक गरी प्राप्त भएको <code>AIzaSy...</code> की कपी गर्नुहोस्।</li>
+          <li data-i18n="apiS3">KanxeY Lipi को <strong>हातले लेखेको चिठी (Smart AI)</strong> ट्याबमा पेस्ट गरी <strong>🔍 Key जाँच्नुहोस्</strong> थिच्नुहोस्—त्यसपछि सक्रिय मोडल स्वतः छानिन्छ।</li>
+        </ol>
+      </section>
+
+      <!-- INTERACTIVE NEO-BRUTALISM FAQ -->
+      <section class="kl-card kl-prose-card">
+        <h2 class="kl-section-h2" data-i18n="faqTitle">❓ धेरै सोधिने प्रश्नहरू (FAQ)</h2>
+        <div class="kl-faq-list">
+          <details class="kl-faq-item" open>
+            <summary data-i18n="faq1Q">के अफलाइन मोड प्रयोग गर्दा इन्टरनेट चाहिन्छ?</summary>
+            <p data-i18n="faq1A">पहिलो पटक मात्र नेपाली भाषा मोडल (करिब १०–१५ MB) ब्राउजरमा डाउनलोड हुन्छ। त्यसपछि सो मोडल ब्राउजर क्यासमा बस्छ र तपाईंका कुनै पनि फोटो कहिल्यै सर्भरमा पठाइँदैनन्।</p>
+          </details>
+          <details class="kl-faq-item">
+            <summary data-i18n="faq2Q">हातले लेखेको नेपाली चिठी किन अफलाइन मोडभन्दा Smart AI मोडमा राम्रो पढिन्छ?</summary>
+            <p data-i18n="faq2A">नेपाली हस्तलेखनमा व्यक्तैपिच्छे डिको, मात्रा र संयुक्ताक्षर फरक–फरक हुन्छन्। Tesseract मुख्यतः छापिएका अक्षरका लागि बनेको हो, जबकि Smart Vision AI ले सन्दर्भ र हस्तलेखन दुवै बुझेर शुद्ध युनिकोड निकाल्छ।</p>
+          </details>
+          <details class="kl-faq-item">
+            <summary data-i18n="faq3Q">मेरो Gemini API Key सुरक्षित रहन्छ?</summary>
+            <p data-i18n="faq3A">हो। तपाईंले राख्नुभएको Key केवल तपाईंको आफ्नै ब्राउजरको localStorage मा रहन्छ र सिधै Google को आधिकारिक API मा मात्र जान्छ—KanxeY सँग यसको कुनै पहुँच हुँदैन।</p>
+          </details>
+          <details class="kl-faq-item">
+            <summary data-i18n="faq4Q">स्क्यान भएको चिठी कान्छे भ्वाइस (KanxeY Voice) मा कसरी सुन्ने?</summary>
+            <p data-i18n="faq4A">टेक्स्ट तयार भएपछि दायाँ प्यानलकै तल <strong>▶️ तुरुन्त सुन्नुहोस्</strong> थिच्न सक्नुहुन्छ, वा <strong>✨ कान्छे न्युरल भ्वाइसमा सुन्नुहोस्</strong> थिचेर कृष्णपक्ष थापाको आफ्नै नेपाली न्युरल भ्वाइस स्टुडियोमा सुन्न सक्नुहुन्छ।</p>
+          </details>
+        </div>
+      </section>
+
+      <div class="kl-cta-center">
+        <a class="kl-btn kl-btn-coral kl-btn-lg" href="index.html" data-i18n="backToStudioBtn">✨ अहिले नै स्टुडियो चलाउनुहोस् →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- NEO-BRUTALISM STUDIO FOOTER -->
+  <footer class="kl-footer">
+    <div class="kl-container">
+      <div class="kl-footer-grid">
+        <div class="kl-ft-col">
+          <div class="kl-ft-brand">
+            <span class="kl-logo-badge kl-logo-sm" aria-hidden="true">लिपि</span>
+            <div>
+              <strong data-cfg-text="brandName">KanxeY Lipi</strong>
+              <span class="kl-ft-sub" data-i18n="footerTag">नेपाली चिठी स्क्यानर × कान्छे भ्वाइस</span>
+            </div>
+          </div>
+          <p class="kl-ft-desc" data-i18n="footerDesc">
+            पुराना नेपाली चिठी, कागजात र साहित्यिक सामग्रीलाई सजिलै डिजिटल युनिकोड र नेपाली आवाजमा रूपान्तरण गर्ने खुला सामाजिक पहल।
+          </p>
+        </div>
+
+        <div class="kl-ft-col">
+          <h3 class="kl-ft-heading" data-i18n="ftPagesTitle">स्टुडियो पेजहरू</h3>
+          <ul class="kl-ft-links">
+            <li><a href="index.html" data-i18n="navStudio">स्टुडियो</a></li>
+            <li><a href="how-it-works.html" data-i18n="navGuide">कसरी चलाउने</a></li>
+            <li><a href="about.html" data-i18n="navAbout">परिचय</a></li>
+            <li><a href="privacy.html" data-i18n="navPrivacy">गोपनीयता</a></li>
+            <li><a href="license.html" data-i18n="navLicense">इजाजतपत्र</a></li>
+            <li><a href="contact.html" data-i18n="navContact">सम्पर्क</a></li>
+          </ul>
+        </div>
+
+        <div class="kl-ft-col">
+          <h3 class="kl-ft-heading" data-i18n="ftEcosystemTitle">KanxeY इकोसिस्टम</h3>
+          <ul class="kl-ft-links">
+            <li><a data-cfg-href="kanxeyVoice.studioUrl" href="https://kanxey.com/kanxey-voice-tts/" target="_blank" rel="noopener" data-i18n="ftVoiceStudio">🎙️ KanxeY Voice (नेपाली TTS)</a></li>
+            <li><a data-cfg-href="portfolioUrl" href="https://kanxey.com" target="_blank" rel="noopener" data-i18n="ftPortfolio">🎨 KanxeY.com — वेब डिजाइन र थिम</a></li>
+            <li><a data-cfg-href="talesUrl" href="https://kanxeytales.com" target="_blank" rel="noopener" data-i18n="ftTales">🎬 KanxeY Tales — कथा र लघुचलचित्र</a></li>
+            <li><a data-cfg-href="githubRepoUrl" href="https://github.com/kanxey" target="_blank" rel="noopener">💻 GitHub Open-Source</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kl-footer-bottom">
+        <p>
+          <span data-i18n="footerCredit">निर्मित:</span>
+          <strong>कृष्णपक्ष थापा (KanxeY)</strong> •
+          <a data-cfg-href="portfolioUrl" href="https://kanxey.com" target="_blank" rel="noopener">kanxey.com</a> •
+          <span class="kl-license-pill">CC BY-NC 4.0</span>
+        </p>
+        <p class="kl-upstream" data-i18n="upstreamCredit">
+          ओपन–सोर्स श्रेय: Tesseract.js (Apache-2.0), Piper VITS / KanxeY Voice, र Google Gemini Vision API
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="kl-toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
