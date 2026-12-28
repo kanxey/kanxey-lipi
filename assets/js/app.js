@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KanxeY Lipi + Voice Studio v2.0.1 — Main Workspace Controller
+   KanxeY Lipi + Voice Studio v2.0.3 — Main Workspace Controller
    - Offline Print OCR (Lazy Tesseract.js v5 WASM)
    - Handwritten Nepali Smart Vision AI (Gemini + Auto Model Discovery + Proxy support)
    - Canvas Rotate / Crop / B&W Sharpen + Sample Nepali Letter
@@ -33,8 +33,7 @@
       statusProxyActive: "⚡ Direct Studio Proxy सक्रिय छ (API Key चाहिँदैन)।",
       voiceReading: "पढिँदैछ: वाक्य ",
       voiceFinished: "पूरा चिठी सुनेर सकियो ✓",
-      voiceUnsupported: "यो ब्राउजरमा सिधा वाचन समर्थित छैन — 'कान्छे न्युरल भ्वाइसमा सुन्नुहोस्' प्रयोग गर्नुहोस्।",
-      voiceFallbackNeural: "ब्राउजरमा नेपाली सिस्टम आवाज नभेटिएकाले कान्छे न्युरल भ्वाइस खोलिँदैछ..."
+      voiceUnsupported: "यो ब्राउजरमा सिधा वाचन समर्थित छैन — 'कान्छे न्युरल भ्वाइसमा सुन्नुहोस्' प्रयोग गर्नुहोस्।"
     },
     en: {
       placeholderOut: "Extracted Nepali Unicode text will appear here... Edit, copy, download, or listen with KanxeY Voice.",
@@ -55,8 +54,7 @@
       statusProxyActive: "⚡ Studio Proxy active (no personal API key required).",
       voiceReading: "Reading sentence ",
       voiceFinished: "Finished reading the letter ✓",
-      voiceUnsupported: "Browser speech not available — click 'Listen in KanxeY Neural Voice'.",
-      voiceFallbackNeural: "No Nepali system voice found in browser — opening KanxeY Neural Voice..."
+      voiceUnsupported: "Browser speech not available — click 'Listen in KanxeY Neural Voice'."
     }
   };
 
@@ -113,12 +111,8 @@
     dlTxtBtn: document.getElementById("dlTxtBtn"),
     dlDocBtn: document.getElementById("dlDocBtn"),
     clearTextBtn: document.getElementById("clearTextBtn"),
-    // KanxeY Voice Audio Deck
-    voicePlayBtn: document.getElementById("voicePlayBtn"),
-    voiceStopBtn: document.getElementById("voiceStopBtn"),
-    voiceRateSelect: document.getElementById("voiceRateSelect"),
+    // KanxeY Voice Popup Deck
     openKanxeyVoiceBtn: document.getElementById("openKanxeyVoiceBtn"),
-    voiceEq: document.getElementById("voiceEq"),
     voiceStatusText: document.getElementById("voiceStatusText"),
     // Voice Modal
     voiceModal: document.getElementById("voiceModal"),
@@ -567,149 +561,10 @@
   }
 
   // =========================================================================
-  // INTEGRATED KANXEY VOICE AUDIO DECK (SMART VOICE CHECK + NEURAL BRIDGE)
+  // INTEGRATED KANXEY VOICE POPUP MODULE (NEURAL TTS STUDIO BRIDGE)
   // =========================================================================
-  var cachedVoices = [];
-
-  function refreshSystemVoices() {
-    if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
-      cachedVoices = window.speechSynthesis.getVoices() || [];
-    }
-    return cachedVoices;
-  }
-
-  if ("speechSynthesis" in window) {
-    refreshSystemVoices();
-    if ("onvoiceschanged" in window.speechSynthesis) {
-      window.speechSynthesis.onvoiceschanged = refreshSystemVoices;
-    }
-  }
-
-  /**
-   * Pick a genuine Devanagari voice (ne-NP first, then hi-IN fallback) so macOS/Windows
-   * NEVER falls back to an English voice that skips Nepali and only reads "comma, comma"!
-   */
-  function pickBestVoice(isNepali) {
-    var voices = refreshSystemVoices();
-    if (!voices || !voices.length) return null;
-
-    if (isNepali) {
-      var neVoice = voices.find(function (v) { return /^ne\b/i.test(v.lang || "") || /nepali/i.test(v.name || ""); });
-      if (neVoice) return neVoice;
-
-      // Hindi voices accurately read Devanagari script instead of skipping it
-      var hiVoice = voices.find(function (v) { return /^hi\b/i.test(v.lang || "") || /hindi|lekha|kalpana|hemant/i.test(v.name || ""); });
-      if (hiVoice) return hiVoice;
-
-      return null; // Never fall back to an English voice for Devanagari text!
-    }
-
-    return voices.find(function (v) { return /^en\b/i.test(v.lang || ""); }) || voices[0] || null;
-  }
-
-  function cleanChunkForSpeech(chunk) {
-    return chunk
-      .replace(/[()\[\]{}"'«»*#_~`]/g, " ")
-      .replace(/\s*,\s*/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function splitNepaliSentences(text) {
-    return text
-      .replace(/\r/g, "")
-      .split(/(?<=[।?!\n])\s*/)
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s.length > 0; });
-  }
-
   function stopVoicePlayback() {
-    clearTimeout(state.speechTimer);
-    state.speaking = false;
-    state.speechQueue = [];
-    state.speechIdx = 0;
-    state.activeVoice = null;
-    if ("speechSynthesis" in window) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-    el.voiceEq.classList.remove("is-playing");
-    el.voiceStopBtn.classList.add("is-hidden");
-    el.voicePlayBtn.disabled = false;
-  }
-
-  function playNextSentence() {
-    if (!state.speaking) return;
-    if (state.speechIdx >= state.speechQueue.length) {
-      stopVoicePlayback();
-      el.voiceStatusText.textContent = msg("voiceFinished");
-      return;
-    }
-
-    var rawChunk = state.speechQueue[state.speechIdx];
-    var chunk = cleanChunkForSpeech(rawChunk);
-    if (!chunk) {
-      state.speechIdx++;
-      playNextSentence();
-      return;
-    }
-
-    var cur = state.speechIdx + 1;
-    var total = state.speechQueue.length;
-    el.voiceStatusText.textContent = msg("voiceReading") + digits(cur) + " / " + digits(total);
-
-    var utter = new SpeechSynthesisUtterance(chunk);
-    if (state.activeVoice) {
-      utter.voice = state.activeVoice;
-      utter.lang = state.activeVoice.lang;
-    } else {
-      utter.lang = /[\u0900-\u097F]/.test(chunk) ? "ne-NP" : "en-US";
-    }
-    utter.rate = parseFloat(el.voiceRateSelect.value || "0.95") || 0.95;
-
-    utter.onend = function () {
-      if (!state.speaking) return;
-      state.speechIdx++;
-      state.speechTimer = setTimeout(playNextSentence, 320);
-    };
-    utter.onerror = function () {
-      stopVoicePlayback();
-      el.voiceStatusText.textContent = msg("voiceUnsupported");
-    };
-
-    window.speechSynthesis.speak(utter);
-  }
-
-  function startQuickListen() {
-    var txt = el.outputText.value.trim();
-    if (!txt) {
-      toast(msg("toastEmpty"));
-      return;
-    }
-    if (!("speechSynthesis" in window)) {
-      el.voiceStatusText.textContent = msg("voiceFallbackNeural");
-      openKanxeyVoiceStudio();
-      return;
-    }
-
-    var hasDevanagari = /[\u0900-\u097F]/.test(txt);
-    var bestVoice = pickBestVoice(hasDevanagari);
-
-    // If text is Nepali (Devanagari) and the browser/OS has NO Nepali/Devanagari voice,
-    // immediately open the real KanxeY Neural Voice popup instead of reading "comma, comma"!
-    if (hasDevanagari && !bestVoice) {
-      el.voiceStatusText.textContent = msg("voiceFallbackNeural");
-      openKanxeyVoiceStudio();
-      return;
-    }
-
-    stopVoicePlayback();
-    state.activeVoice = bestVoice;
-    state.speechQueue = splitNepaliSentences(txt);
-    state.speechIdx = 0;
-    state.speaking = true;
-    el.voiceEq.classList.add("is-playing");
-    el.voiceStopBtn.classList.remove("is-hidden");
-    playNextSentence();
+    // No-op stub retained for clean modular hooks
   }
 
   function copyToClipboard(txt, onDone) {
@@ -726,19 +581,39 @@
     }
   }
 
+  var pendingVoiceText = "";
+
+  function pushTextToVoiceFrame() {
+    if (!pendingVoiceText || !el.voiceModalFrame || !el.voiceModalFrame.contentWindow) return;
+    try {
+      el.voiceModalFrame.contentWindow.postMessage(
+        { type: "KANXEY_VOICE_FILL", text: pendingVoiceText, source: "kanxey-lipi" },
+        "*"
+      );
+    } catch (e) {}
+  }
+
+  // Respond immediately if KanxeY Voice iframe announces readiness
+  window.addEventListener("message", function (ev) {
+    if (ev && ev.data && ev.data.type === "KANXEY_VOICE_READY") {
+      pushTextToVoiceFrame();
+    }
+  });
+
   function openKanxeyVoiceStudio() {
     var kv = CFG.kanxeyVoice || {};
     var baseUrl = (kv.studioUrl || "https://kanxey.com/kanxey-voice-tts/").trim();
     var txt = el.outputText.value.trim();
+    pendingVoiceText = txt;
 
     if (txt) {
       copyToClipboard(txt);
       toast(msg("toastCopiedVoice"));
     }
 
-    // Pass short scanned text via URL parameter as well (if target studio reads ?text=)
+    // Pass scanned text via URL ?text= (for short/medium letters) + postMessage (for any length!)
     var targetUrl = baseUrl;
-    if (txt && txt.length <= 1200) {
+    if (txt && txt.length <= 1500) {
       var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
       targetUrl = baseUrl + sep + "text=" + encodeURIComponent(txt);
     }
@@ -749,14 +624,21 @@
     }
 
     el.voiceExternalLink.setAttribute("href", targetUrl);
+    el.voiceModalFrame.onload = function () {
+      pushTextToVoiceFrame();
+      setTimeout(pushTextToVoiceFrame, 500);
+      setTimeout(pushTextToVoiceFrame, 1200);
+    };
     el.voiceModalFrame.setAttribute("src", targetUrl);
     el.voiceModal.classList.remove("is-hidden");
     document.body.style.overflow = "hidden";
   }
 
   function closeVoiceModal() {
+    pendingVoiceText = "";
     el.voiceModal.classList.add("is-hidden");
     document.body.style.overflow = "";
+    el.voiceModalFrame.onload = null;
     el.voiceModalFrame.setAttribute("src", "about:blank");
   }
 
@@ -999,10 +881,10 @@
       updateStats();
     });
 
-    // KanxeY Voice Deck Events
-    el.voicePlayBtn.addEventListener("click", startQuickListen);
-    el.voiceStopBtn.addEventListener("click", stopVoicePlayback);
-    el.openKanxeyVoiceBtn.addEventListener("click", openKanxeyVoiceStudio);
+    // KanxeY Voice Popup Events
+    if (el.openKanxeyVoiceBtn) {
+      el.openKanxeyVoiceBtn.addEventListener("click", openKanxeyVoiceStudio);
+    }
     el.closeVoiceModalBtn.addEventListener("click", closeVoiceModal);
     el.voiceModalBackdrop.addEventListener("click", closeVoiceModal);
     document.addEventListener("keydown", function (e) {
