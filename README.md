@@ -1,3 +1,13 @@
+---
+title: KanxeY Lipi Studio
+emoji: ✍️
+colorFrom: yellow
+colorTo: red
+sdk: static
+pinned: false
+license: cc-by-nc-4.0
+short_description: Nepali Letter & Document Hybrid OCR + KanxeY Voice Studio
+---
 # KanxeY Lipi × KanxeY Voice Studio (v2.0.0)
 
 नेपाली छापिएका कागजात (१००% अफलाइन WASM) र हातले लेखेका पुराना चिठीहरू (Smart Vision AI) स्क्यान गरी शुद्ध नेपाली युनिकोड निकाल्ने तथा सिधै **KanxeY Voice** बाट नेपाली आवाजमा सुन्ने पूर्ण **Neo-Brutalism** GitHub Pages स्टुडियो।
